@@ -413,12 +413,11 @@ This project was created for the ReachInbox internship assignment.
 
 ## 👥 Authors
 
-- **Developer:** [Your Name]
+- **Developer:** Sourav Tiwari
 - **Assignment:** ReachInbox Email Scheduler
-- **Deadline:** [Date]
 
 ## 🔗 Links
 
 - **Demo Video:** [YouTube Link]
-- **Repository:** [GitHub Link]
+- **Repository:** https://github.com/saurav688/Reachinbox-Schedule
 - **Live Demo:** [Deployment URL]
