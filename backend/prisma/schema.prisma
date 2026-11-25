@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model User {
+  id               String             @id @default(cuid())
+  googleId         String             @unique @map("google_id")
+  name             String
+  email            String             @unique
+  avatar           String?
+  createdAt        DateTime           @default(now()) @map("created_at")
+  
+  senders          Sender[]
+  emails           Email[]
+  slackConnections SlackConnection[]
+
+  @@map("users")
+}
+
+model Sender {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  email     String   @unique
+  smtpHost  String   @map("smtp_host")
+  smtpPort  Int      @map("smtp_port")
+  smtpUser  String   @map("smtp_user")
+  smtpPass  String   @map("smtp_pass")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emails Email[]
+
+  @@index([userId])
+  @@map("senders")
+}
+
+model Email {
+  id                 String    @id @default(cuid())
+  userId             String    @map("user_id")
+  senderId           String    @map("sender_id")
+  recipient          String
+  subject            String
+  body               String    @db.Text
+  scheduledAt        DateTime  @map("scheduled_at")
+  sentAt             DateTime? @map("sent_at")
+  status             String    @default("scheduled") // scheduled, processing, sent, failed, rate_limited
+  error              String?   @db.Text
+  batchId            String?   @map("batch_id")
+  attempts           Int       @default(0)
+  delayBetweenEmails Int       @default(1000) @map("delay_between_emails") // milliseconds
+  hourlyLimit        Int       @default(50) @map("hourly_limit") // emails per hour for this batch
+  createdAt          DateTime  @default(now()) @map("created_at")
+  
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sender Sender @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, scheduledAt])
+  @@index([batchId])
+  @@index([status, scheduledAt])
+  @@map("emails")
+}
+
+model SlackConnection {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  accessToken String   @map("access_token") @db.Text
+  channel     String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId])
+  @@map("slack_connections")
+}
